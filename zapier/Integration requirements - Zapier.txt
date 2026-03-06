@@ -1,0 +1,73 @@
+﻿Zapier Integration: Technical Specification
+1. High-Level Goal
+Enable Niche users to connect their data to 7,000+ third-party applications via Zapier. This includes exporting Niche events (Triggers) and pushing data into Niche from external sources (Actions).
+Permissions & Scopes
+The integration requires the following OAuth scopes:
+* leads:read, leads:create, leads:update
+* businesses:read
+* calls:read
+________________
+
+
+2. Triggers (Niche → Zapier)
+These triggers rely on REST Hooks. Each Zap registers a unique webhook URL managed by Zapier.
+Trigger Name
+	Webhook Event
+	Key Output Fields
+	New Lead
+	lead.created
+	leadId, businessId, name, phone, source, info
+	Lead Updated
+	lead.updated
+	leadId, businessId, done, eligibleForConversion
+	New Message
+	message.created
+	messageId, leadId, content, sender
+	Call Ended
+	call.ended
+	callId, summary, transcript, duration, recording URL
+	Appointment Booked
+	appointment.created
+	appointmentId, startTime, customerName, service
+	New Business
+	business.created
+	businessId, name, timezone
+	________________
+
+
+3. Actions & Searches (Zapier → Niche)
+These allow users to push data into Niche or search for existing records to prevent duplicates.
+Action Name
+	API Endpoint
+	Create Lead
+	POST /v1/businesses/:businessId/leads
+	Update Lead
+	PATCH /v1/businesses/:businessId/leads/:leadId
+	Find Lead
+	GET /v1/businesses/:businessId/leads (requires filtering)
+	List Businesses
+	GET /v1/businesses
+	Get Lead Details
+	GET /v1/businesses/:businessId/leads/:leadId
+	________________
+
+
+4. Partner API Gaps to Evaluate
+To ensure a high-quality (and performant) Zapier app, we need to address these current API limitations:
+* Webhook Subscription CRUD:
+   * Zapier's REST Hook model requires programmatic creation/destruction of subscriptions (POST /v1/webhooks and DELETE /v1/webhooks/:id).
+   * Risk: If the API only supports static, manually configured webhooks, we must use polling (fetching data every few minutes), which is less "real-time" and increases server load.
+* Lead Filtering:
+   * To support "Find or Create" Zaps, the leads list endpoint needs query parameter support for phone, name, and email.
+________________
+
+
+5. Implementation Details
+* App Structure: Developed using the zapier-platform-cli in a dedicated repository.
+* Authentication: OAuth 2.0 Authorization Code flow against the Niche Partner API.
+* Inventory: Approximately 6 triggers, 5 actions, and 2 search steps.
+* Deployment: Public listing on the Zapier App Directory.
+________________
+
+
+Would you like me to draft the CLI code for the subscribe and unsubscribe functions to handle those REST hooks?

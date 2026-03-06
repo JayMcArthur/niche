@@ -1,0 +1,56 @@
+﻿WordPress Plugin: Lead Capture Integration
+1. Integration Goal
+Provide WordPress site owners with a seamless way to capture leads directly from their websites and inject them into the Niche ecosystem for automated AI follow-up and CRM synchronization.
+Required Scopes
+* leads:create: To submit new lead data.
+* businesses:read: To fetch the list of businesses associated with the API key.
+________________
+
+
+2. Implementation Flow
+1. Authentication: The plugin stores a Niche API key within the WordPress global settings.
+2. Association: Upon activation (or first-time setup), the plugin calls GET /v1/businesses to allow the admin to select which Niche business should receive the leads.
+3. Deployment: The plugin provides a shortcode [niche_lead_form] and a custom Gutenberg Block for easy placement on pages or posts.
+4. Submission: When a user submits the form, the plugin performs a server-side POST to the Niche Partner API.
+________________
+
+
+3. Lead Submission Payload
+The plugin will send data to the following endpoint: POST /v1/businesses/:businessId/leads
+JSON
+{
+  "name": "Jane Doe",
+  "phone": "+15551234567",
+  "info": "Interested in kitchen remodel, budget $20k",
+  "source": "WORDPRESS"
+}
+
+
+________________
+
+
+4. Plugin Configuration (WP Admin)
+The admin interface will include the following controls:
+* API Credentials: Input field for the Niche API Key.
+* Business Selector: A dropdown menu populated via the Partner API.
+* Field Mapping: Configuration for which fields to display (Name, Phone, Email, Message, Service Type).
+* Submission Handling: Custom success messages or a redirect URL (Thank You page).
+* Targeting (Optional): Rules for showing/hiding the form on specific pages or post types.
+________________
+
+
+5. Key Behaviors & Compatibility
+* Automated Pipeline: Leads are created immediately; Niche's internal pipeline handles downstream notifications, AI engagement, and CRM sync.
+* Validation: Includes client-side validation for phone formats and required fields to reduce API overhead.
+* Error Handling: Provides user-friendly error messages if the API returns a 4xx or 5xx response.
+* Third-Party Form Support: Includes hooks to intercept submissions from popular form builders:
+   * Contact Form 7
+   * WPForms
+   * Gravity Forms
+________________
+
+
+6. Partner API Gaps to Evaluate
+Before development, the following API capabilities must be verified:
+1. Source Attribution: Confirm that POST /v1/businesses/:businessId/leads accepts "WORDPRESS" (or arbitrary strings) as a valid source value.
+2. Email Support: Currently, the model utilizes maskedEmail. We must evaluate if the API boundary should be updated to accept a standard email field during lead creation to support WordPress users.

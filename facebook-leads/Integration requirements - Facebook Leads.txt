@@ -1,0 +1,68 @@
+﻿Facebook Lead Ads Integration: Technical Spec
+1. Executive Summary
+Goal: Automatically capture leads from Facebook Lead Ad forms and inject them into Niche for immediate AI follow-up.
+Mechanism: A lightweight middleware service (Serverless/Node.js) acting as a protocol translator between Facebook’s Webhooks and Niche's REST API.
+________________
+
+
+2. Technical Architecture & Data Flow
+The middleware handles the heavy lifting since Facebook webhooks only provide a notification of a lead, not the lead data itself.
+1. Webhook Receipt: Facebook sends a POST request to the middleware.
+2. Validation: Middleware verifies the X-Hub-Signature-256 using the Facebook App Secret.
+3. Data Fetch: Middleware uses the leadgen_id from the webhook to call the Facebook Graph API (GET /{leadgen_id}) using a Page Access Token.
+4. Transformation: Middleware maps Facebook form fields to the Niche schema.
+5. Injection: Middleware POSTs the payload to the Niche Partner API.
+Sample Niche Payload
+JSON
+{
+  "name": "John Smith",
+  "phone": "+15559876543",
+  "info": "Lead from FB Ad: Looking for roof repair. Location: Austin, TX.",
+  "source": "FACEBOOK"
+}
+
+
+________________
+
+
+3. Field Mapping Strategy
+Facebook Form Field
+	Niche Lead Field
+	Note
+	full_name
+	name
+	Standard mapping.
+	phone_number
+	phone
+	Ensure E.164 format.
+	email
+	info
+	Append to info (pending API email support).
+	street_address, city, state, zip
+	info
+	Formatted as a string block.
+	Custom Questions
+	info
+	Appended as Question: Answer pairs.
+	________________
+
+
+4. Configuration & Requirements
+The middleware requires the following environment variables and mappings:
+* Meta Credentials: Facebook App ID, App Secret, and Page Access Token.
+* Niche Credentials: API Key or OAuth credentials.
+* Routing Table: A mapping of Facebook Page ID → Niche Business ID to support agencies managing multiple clients.
+________________
+
+
+5. Critical System Behaviors
+* The 20-Second Rule: Middleware must acknowledge the Facebook webhook with a 200 OK within 20 seconds to prevent Meta from retrying and potentially disabling the webhook.
+* Idempotency: The service must store processed leadgen_ids (e.g., in Redis or a lightweight DB) for 24 hours to ignore duplicate retry attempts from Facebook.
+* Data Retrieval: The middleware must call the Graph API; the webhook notification itself is just a "ping" containing an ID.
+________________
+
+
+6. Partner API Evaluation
+* Rate Limiting: At a current limit of 200 req/min, we need to ensure high-spend Facebook campaigns (which can generate bursts of leads) won't trigger 429 errors.
+* Schema Flexibility: Confirm the source field can be explicitly set to "FACEBOOK" for tracking/ROI reporting.
+* Email Handling: Evaluate if the email should remain in the info block or if a dedicated field is required for better AI personalization.

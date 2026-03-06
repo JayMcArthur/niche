@@ -1,0 +1,59 @@
+﻿HubSpot Integration: Functional Requirements
+1. Integration Goal
+The primary objective is to ensure that when a lead arrives in Niche, it is automatically synchronized as a HubSpot Contact and Deal. Additionally, all post-lead activities (calls, messages, appointments) must be logged directly onto the HubSpot contact timeline to provide a single source of truth for the sales team.
+Required Scopes
+To function correctly, the integration requires the following permissions:
+* Niche API: leads:read, businesses:read, calls:read, appointments:read.
+* HubSpot API: Webhook event subscriptions and standard CRM write access.
+________________
+
+
+2. Data Synchronization (Niche → HubSpot)
+Niche Webhook Event
+	HubSpot Action
+	Data Included
+	lead.created
+	Create Contact + Deal
+	Name, phone, email, and configured pipeline/stage.
+	lead.updated
+	Update Contact
+	Property updates; if done=true, move Deal to "Closed."
+	message.created
+	Create Note
+	Log message content as a Note engagement on the timeline.
+	call.ended
+	Create Call
+	Log summary, duration, and recording URL as a Call engagement.
+	appointment.created
+	Create Meeting
+	Log time, location, and service details as a Meeting engagement.
+	________________
+
+
+3. Bidirectional Actions (HubSpot → Niche)
+HubSpot Trigger
+	Niche API Call
+	Result
+	CRM Card Click
+	Deep Link
+	Opens the Niche lead detail page for the specific user.
+	Deal Stage Change
+	PATCH /v1/businesses/:id/leads/:leadId
+	(Optional) Automatically marks lead as done or eligible.
+	________________
+
+
+4. User Configuration Requirements
+To initiate the sync, the user must provide or authorize the following:
+1. Niche API Credentials: Client ID + Secret (or API Key).
+2. HubSpot OAuth Connection: Facilitated through the external app's OAuth flow.
+3. Business Selection: The specific Niche business to be synced (retrieved via GET /v1/businesses).
+4. Pipeline Mapping: Selection of the specific HubSpot Pipeline and Deal Stage for new leads.
+________________
+
+
+5. Key System Behaviors
+* Deduplication: Before creating a new record, the system must query the HubSpot Search API to check for existing contacts by phone number or email to prevent duplicates.
+* Back-Referencing: The niche_leadId must be stored as a custom property on the HubSpot Contact record for easy cross-platform identification.
+* Resiliency: Webhook delivery failures must be handled via an internal retry queue with exponential backoff.
+* Multi-Tenancy: The architecture must support mapping multiple Niche businesses to different pipelines within a single HubSpot portal.

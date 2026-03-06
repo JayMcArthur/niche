@@ -1,0 +1,104 @@
+/* Container Card */
+.niche-card {
+    max-width: 720px;
+    margin: 60px auto;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Grid Layout */
+.niche-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Full width elements */
+.niche-full {
+    margin-top: 20px;
+}
+
+/* Fields */
+.niche-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.niche-field label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+.niche-field input,
+.niche-field textarea {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.niche-field input:focus,
+.niche-field textarea:focus {
+    border-color: #2271b1;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(34,113,177,0.1);
+}
+
+/* Button */
+.niche-button {
+    margin-top: 30px;
+    padding: 14px;
+    width: 100%;
+    background: linear-gradient(135deg, #2271b1, #1d5e94);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.niche-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(34,113,177,0.3);
+}
+
+/* Messages */
+#niche-form-message {
+    margin-top: 20px;
+}
+
+.niche-success {
+    background: #e6f9ed;
+    color: #0b5c2e;
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.niche-error {
+    background: #ffe9e9;
+    color: #8a1f1f;
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .niche-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .niche-card {
+        padding: 25px;
+        margin: 30px 20px;
+    }
+}
