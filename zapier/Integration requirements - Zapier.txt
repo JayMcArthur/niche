@@ -68,6 +68,3 @@ ________________
 * Inventory: Approximately 6 triggers, 5 actions, and 2 search steps.
 * Deployment: Public listing on the Zapier App Directory.
 ________________
-
-
-Would you like me to draft the CLI code for the subscribe and unsubscribe functions to handle those REST hooks?

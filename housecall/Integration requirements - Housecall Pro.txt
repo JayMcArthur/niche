@@ -1,0 +1,87 @@
+
+Product Requirements Document: Niche & Housecall Pro Integration
+Status: Draft | Scope: External Partner API (v1)
+
+1. Executive Summary
+Objective: Build an external Housecall Pro (HCP) integration that provisions and operates Niche voice agents using only the Niche Partner API and the Housecall Pro Public API.
+Core Constraints
+- Niche Side: Every request must go through /api/partner/v1.
+- No Internal Access: Must not depend on tRPC routes, direct database access, or undocumented behaviors.
+- System of Record: Housecall Pro remains the system of record for CRM data (jobs, customers); Niche remains the system of record for AI behavior and call transcripts.
+
+2. Product Goals & Principles
+Goals
+Enable HCP customers to connect accounts, select locations, and launch Niche inbound phone agents that can fetch context and sync outcomes.
+Principles
+- Zero Internal Dependency: Operable by an external team without Niche backend access.
+- Limited Surface: Integration is strictly limited to the existing partner API handlers.
+- Operational Scope: Any capability not in the Partner API is considered out of scope or must be handled manually.
+
+3. Scope Definition
+MVP Scope
+- OAuth 2.0: Connect HCP using standard authorization-code flow.
+- Mapping: Link one HCP Location to one Niche Business.
+- Provisioning: Deploy one standard inbound Niche agent per location.
+- Tooling: Create business-scoped tools that call the connector service for HCP actions.
+- Sync: Poll Niche calls and write summaries back to HCP.
+Out of Scope
+- Using Niche routes outside of /api/partner/v1.
+- Directly writing HCP entities (customers/jobs) into Niche as first-class objects.
+- Self-serve business phone setup (not currently exposed via Partner API).
+
+4. User Stories
+- As a Customer: I can connect my HCP account via OAuth and choose locations for Niche agents.
+- As an Operator: I can see if a location is provisioned, blocked, or failing.
+- As a Caller: I reach an agent that has real-time HCP context.
+- As a Business Owner: I see call outcomes automatically recorded in HCP.
+
+5. Required Architecture
+The engineer should build an External Connector Service with three primary responsibilities:
+- Housecall Pro Client: Handles OAuth, token storage, and refreshes.
+- Niche Partner API Client: Communicates strictly with /api/partner/v1.
+- Mapping & Sync Layer: Stores external IDs and manages polling/provisioning jobs.
+Data Model Requirements
+The connector must store and maintain:
+- HCP OAuth tokens and Account/Location identifiers.
+- Niche Business and Agent identifiers.
+- Polling state (last poll timestamp) and sync audit logs.
+- Provisioning status (Connected, Ready, Blocked, Error).
+
+6. Functional Requirements (FR)
+ID : Requirement
+FR-1 : Authenticate to HCP via OAuth 2.0 authorization code flow.
+FR-2 : Authenticate to Niche using x-api-key.
+FR-3 : Reconcile one Niche business per enabled HCP location.
+FR-4 : Discover Niche tool templates and create business-specific instances.
+FR-5 : Provision inbound phone agents through the Partner API.
+FR-6 : Use Niche function tools to call back to the connector for HCP lookups.
+FR-7 : Poll Niche calls every 30-60s to write outcomes back to HCP.
+
+
+7. Recommended Technical Flow
+1. Provisioning Path
+- Connect HCP: Securely store tokens.
+- Map Locations: Call GET /businesses to check for existing mappings.
+- Create Business: If missing, POST /businesses with name and timezone.
+- Create Tools: POST /businesses/:businessId/tools (Function tools only).
+- - Examples: housecall_lookup_customer, housecall_find_availability.
+- Setup Agent: POST /businesses/:businessId/phone-agents.
+- Deploy: POST .../deploy followed by PATCH .../on.
+2. Call Sync Path
+- Poll: Regularly call GET /organizations/calls.
+- Process: Fetch specific details via GET /organizations/calls/:callId.
+- Write Back: Update HCP with summary and outcome.
+
+8. Key Constraints & Limitations
+- Deployment Blockers: If a Niche business lacks a valid phone number, deployment will fail. The connector must surface this as a Blocked state.
+- Asynchronous Files: File uploads for knowledge bases must be polled until the status is "ready."
+- No Webhooks: Since the Partner API does not currently expose webhook management, polling is the required method for call sync.
+
+9. Acceptance Criteria
+[ ] OAuth flow with HCP completes successfully.
+[ ] All Niche traffic is contained within /api/partner/v1.
+[ ] HCP locations correctly map to Niche businesses and agents.
+[ ] Function tools successfully trigger HCP lookups.
+[ ] Call outcomes appear in HCP within 60 seconds of call completion.
+[ ] Integration surfaces clear "Blocked" status if Niche prerequisites are missing.
+
